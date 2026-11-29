@@ -1,6 +1,6 @@
 # Hate Speech Detection
 
-An end-to-end Machine Learning / Deep Learning pipeline for **Hate Speech Detection** built for the DMCF course at **National University of Science and Technology POLITEHNICA Bucharest** (Faculty of Automatic Control and Computers), using a **BiLSTM** base unit and a **Stack** architecture over representations extracted with **HateBERT** and **RoBERTa** fine-tuned via **LoRA**.
+An end-to-end Machine Learning / Deep Learning pipeline for **Hate Speech Detection**, using a **BiLSTM** base unit and a **Stack** architecture over representations extracted with **HateBERT** and **RoBERTa** fine-tuned via **LoRA**.
 
 ## Datasets and Exploratory Data Analysis (EDA)
 
