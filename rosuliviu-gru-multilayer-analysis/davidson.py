@@ -63,9 +63,7 @@ SMOKE_TEST_SIZE = None                      # e.g. 3000 for a quick test, None =
 #   "eda", "tokenizer_check", "train", "cross_validation", "tuning", "ablation", "scalability"
 STEPS_TO_RUN = ["eda", "tokenizer_check", "train"]
 
-# =====================================================================
 # 1. CONFIGURATION
-# =====================================================================
 SEED = 42
 OUT_DIR = "results"
 os.makedirs(OUT_DIR, exist_ok=True)
@@ -121,9 +119,7 @@ pd.set_option("display.max_colwidth", None)
 pd.set_option("display.width", 200)
 
 
-# =====================================================================
 # 2. SETTINGS (everything that tuning / ablation can change)
-# =====================================================================
 @dataclass(frozen=True)
 class Settings:
     # encoder
@@ -165,9 +161,7 @@ def load_best_settings():
         return Settings(**json.load(file))
 
 
-# =====================================================================
 # 3. DATA LOADING
-# =====================================================================
 def load_measuring_hate_speech():
     """One row per comment (the raw data has one row per annotator rating)."""
     raw = datasets.load_dataset(HF_DATASET_ID, DATASET_CONFIG)["train"].to_pandas()
@@ -201,9 +195,7 @@ def load_data():
     return df
 
 
-# =====================================================================
 # 4. PREPROCESSING
-# =====================================================================
 SCRIPT_PATTERN = re.compile(r"<(script|style)[^>]*>.*?</\1>", re.DOTALL | re.IGNORECASE)
 HTML_TAG_PATTERN = re.compile(r"<[^>]+>")
 LINK_PATTERN = re.compile(r"http\S+|www\.\S+")
@@ -316,9 +308,7 @@ def prepare_data():
     return df_raw, df_clean, train_df, validation_df, test_df
 
 
-# =====================================================================
 # 5. EXPLORATORY DATA ANALYSIS
-# =====================================================================
 WORD_REGEX = r"(?u)\b[a-zA-Z]{2,}\b"
 # our own placeholders and contraction fragments carry no meaning
 STOP_WORDS = list(ENGLISH_STOP_WORDS | {"user", "url", "don", "ve", "ll"})
@@ -457,9 +447,7 @@ def run_eda(df_raw, df_clean):
     print(f"top words and topics saved to {OUT_DIR}/ (not printed: they contain slurs)")
 
 
-# =====================================================================
 # 6. TOKENIZATION
-# =====================================================================
 @lru_cache(maxsize=None)
 def load_tokenizer(encoder_name):
     return AutoTokenizer.from_pretrained(ENCODER_IDS[encoder_name])
@@ -548,9 +536,7 @@ def run_tokenizer_check(train_df):
         print(f"max_length={max_length}: {(token_counts > max_length).mean():.1%} of texts get cut")
 
 
-# =====================================================================
 # 7. MODEL: Transformer (LoRA) -> multilayer GRU -> pooling -> classifier
-# =====================================================================
 def build_encoder(settings):
     """Load the Transformer and add LoRA adapters (or freeze it, for the ablation)."""
     encoder = AutoModel.from_pretrained(ENCODER_IDS[settings.encoder_name])
@@ -629,9 +615,7 @@ class HateSpeechClassifier(nn.Module):
         return self.classifier(self.dropout(pooled))
 
 
-# =====================================================================
 # 8. EVALUATION
-# =====================================================================
 @torch.inference_mode()
 def predict_probabilities(model, data_loader):
     """Predicted probability of every class and the true label, in the original text order."""
@@ -728,9 +712,7 @@ def save_misclassified_examples(test_df, probabilities, top_n=20):
         f"{OUT_DIR}/{DATASET_NAME}_misclassified.csv", index=False)
 
 
-# =====================================================================
 # 9. TRAINING
-# =====================================================================
 @dataclass
 class TrainingResult:
     model: nn.Module
@@ -914,9 +896,7 @@ def run_main_training(train_df, validation_df, test_df):
         f"{OUT_DIR}/{DATASET_NAME}_main_result.csv", index=False)
 
 
-# =====================================================================
 # 10. CROSS-VALIDATION (train + validation only; the test set is never used)
-# =====================================================================
 def run_cross_validation(train_df, validation_df):
     settings = replace(Settings(), epochs=CV_EPOCHS)
     df = pd.concat([train_df, validation_df]).reset_index(drop=True)
@@ -949,9 +929,7 @@ def run_cross_validation(train_df, validation_df):
     print(results_df.agg(["mean", "std"]).round(4))
 
 
-# =====================================================================
 # 11. HYPERPARAMETER TUNING (Optuna, validation macro-F1)
-# =====================================================================
 def run_tuning(train_df, validation_df):
     base_settings = Settings()
     tuning_train_df = train_df.sample(frac=TUNING_TRAIN_FRACTION, random_state=SEED)
@@ -1000,9 +978,7 @@ def run_tuning(train_df, validation_df):
     print(best_settings)
 
 
-# =====================================================================
 # 12. ABLATION (each variant changes ONE thing compared with the best settings)
-# =====================================================================
 ABLATION_CHANGES = {
     "full model (best settings)": {},
     "1 GRU layer": {"gru_layers": 1},
@@ -1067,9 +1043,7 @@ def run_ablation(train_df, validation_df, test_df):
     plot_ablation(results_df)
 
 
-# =====================================================================
 # 13. SCALABILITY
-# =====================================================================
 def plot_training_scalability(results_df):
     columns = ["training_seconds", "peak_memory_gb", "test_macro_f1"]
     figure, axes = plt.subplots(1, len(columns), figsize=(14, 3.8))
@@ -1130,9 +1104,7 @@ def run_scalability(train_df, validation_df, test_df):
     measure_inference_scalability(small_model, settings, test_df)
 
 
-# =====================================================================
 # 14. MAIN
-# =====================================================================
 def main():
     print("dataset:", ACTIVE_DATASET, "| classes:", list(CLASS_NAMES.values()))
     print("device:", DEVICE, torch.cuda.get_device_name(0) if DEVICE == "cuda" else "")
