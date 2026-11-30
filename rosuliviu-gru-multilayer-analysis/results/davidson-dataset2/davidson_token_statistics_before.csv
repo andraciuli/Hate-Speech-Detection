@@ -1,0 +1,5 @@
+Class,Mean,Min,Max,StdDev,Unique,All
+hate speech,14.84,1,33,7.48,4937,21228
+offensive language,15.19,1,87,7.47,26979,291589
+neither,16.46,1,74,7.36,13816,68526
+Entire dataset,15.39,1,87,7.46,35889,381343

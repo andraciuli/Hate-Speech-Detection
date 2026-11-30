@@ -1,0 +1,4 @@
+Class,Mean,Min,Max,StdDev,Unique,All
+not hate,26.94,3,128,20.66,33232,783670
+hate,22.86,3,124,18.87,16197,234803
+Entire dataset,25.88,3,128,20.29,37938,1018473

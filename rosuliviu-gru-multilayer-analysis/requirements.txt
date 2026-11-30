@@ -1,0 +1,11 @@
+numpy
+pandas
+datasets
+scikit-learn
+matplotlib
+torch
+seaborn
+tensorflow
+transformers
+peft
+optuna
